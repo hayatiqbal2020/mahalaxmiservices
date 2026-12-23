@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { serviceHref, services } from "@/lib/services";
 import { site } from "@/lib/site";
 
 export default function Footer() {
@@ -6,9 +8,9 @@ export default function Footer() {
     <footer>
       <div className="container footer-grid">
         <div>
-          <a href="#home" className="logo">
+          <Link href="/#home" className="logo">
             <Image src="/icons/logo-horizontal-white.svg" alt="Mahalaxmi Services" width={181} height={50} />
-          </a>
+          </Link>
           <p className="about-f">Authorised fire extinguisher agency in {site.city} providing sales, refilling, installation and AMC services for homes and businesses.</p>
           <a href={site.adminLoginHref} className="admin-btn" rel="nofollow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Admin Login</a>
           <div className="socials">
@@ -21,22 +23,21 @@ export default function Footer() {
         <div>
           <h4>Quick Links</h4>
           <ul>
-            <li><a href="#home">Home</a></li>
-            <li><a href="#about">About Us</a></li>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#products">Products</a></li>
-            <li><a href="#faq">FAQ</a></li>
+            <li><Link href="/#home">Home</Link></li>
+            <li><Link href="/#about">About Us</Link></li>
+            <li><Link href="/#services">Services</Link></li>
+            <li><Link href="/#products">Products</Link></li>
+            <li><Link href="/#faq">FAQ</Link></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
         </div>
         <div>
           <h4>Services</h4>
           <ul>
-            <li><a href="#services">Extinguisher Sales</a></li>
-            <li><a href="#services">Refilling</a></li>
-            <li><a href="#services">AMC Contracts</a></li>
-            <li><a href="#services">Hydro Testing</a></li>
-            <li><a href="#services">Safety Training</a></li>
+            {services.map((s) => (
+              <li key={s.slug}><Link href={serviceHref(s)}>{s.name}</Link></li>
+            ))}
+            <li><Link href="/#services">All services</Link></li>
           </ul>
         </div>
         <div>

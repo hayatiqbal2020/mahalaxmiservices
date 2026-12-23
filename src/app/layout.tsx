@@ -47,7 +47,7 @@ export const viewport: Viewport = { themeColor: "#d7261e" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${poppins.variable} ${oswald.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${poppins.variable} ${oswald.variable}`}>
       <body>
         {children}
         <Analytics />

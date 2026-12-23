@@ -4,7 +4,7 @@ import { useState } from "react";
 import { saveEnquiry } from "@/app/actions/enquiry";
 import { site } from "@/lib/site";
 
-export default function QuoteForm() {
+export default function QuoteForm({ service = "" }: { service?: string }) {
   const [status, setStatus] = useState<"idle" | "sending" | "saved" | "failed">("idle");
   const [whatsapp, setWhatsapp] = useState("");
 
@@ -50,7 +50,7 @@ export default function QuoteForm() {
       <div className="form-row">
         <div className="field"><label htmlFor="email">Email</label><input id="email" type="email" placeholder="you@example.com" /></div>
         <div className="field"><label htmlFor="service">Service Required *</label>
-          <select id="service" required>
+          <select id="service" defaultValue={service} required>
             <option value="">Select a service</option>
             <option>New Fire Extinguisher Purchase</option>
             <option>Refilling</option>
