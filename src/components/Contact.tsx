@@ -1,7 +1,8 @@
 import QuoteForm from "./QuoteForm";
 import { site } from "@/lib/site";
 
-export default function Contact() {
+// `service` preselects that service in the quote form.
+export default function Contact({ service }: { service?: string }) {
   return (
     <section className="contact" id="contact">
       <div className="container contact-grid">
@@ -15,7 +16,7 @@ export default function Contact() {
           <div className="emergency"><small>🚨 24×7 Emergency Helpline</small><b>{site.phone}</b></div>
         </div>
 
-        <QuoteForm />
+        <QuoteForm service={service} />
       </div>
       <div className="container map-wrap reveal">
         <iframe

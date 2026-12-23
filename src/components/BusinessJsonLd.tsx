@@ -5,6 +5,7 @@ export default function BusinessJsonLd() {
   const data = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
+    "@id": `${site.url}/#business`,
     name: site.name,
     description:
       "Authorised fire extinguisher dealer. Supply, installation, refilling, hydro testing, AMC and fire safety training.",

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 export default function Header() {
@@ -9,20 +10,20 @@ export default function Header() {
   return (
     <header>
       <div className="container nav">
-        <a href="#home" className="logo">
+        <Link href="/#home" className="logo">
           <Image src="/icons/logo-horizontal.svg" alt="Mahalaxmi Services" width={181} height={50} loading="eager" />
-        </a>
+        </Link>
         <ul
           className={`nav-links${open ? " open" : ""}`}
           id="navLinks"
           onClick={() => setOpen(false)}
         >
-          <li><a href="#home">Home</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#products">Products</a></li>
-          <li><a href="#why">Why Us</a></li>
-          <li><a href="#faq">FAQ</a></li>
+          <li><Link href="/#home">Home</Link></li>
+          <li><Link href="/#about">About</Link></li>
+          <li><Link href="/#services">Services</Link></li>
+          <li><Link href="/#products">Products</Link></li>
+          <li><Link href="/#why">Why Us</Link></li>
+          <li><Link href="/#faq">FAQ</Link></li>
           <li><a href="#contact" className="btn btn-primary">Get Free Quote</a></li>
         </ul>
         <button
