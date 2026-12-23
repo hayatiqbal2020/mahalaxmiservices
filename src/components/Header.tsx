@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 export default function Header() {
@@ -9,8 +10,7 @@ export default function Header() {
     <header>
       <div className="container nav">
         <a href="#home" className="logo">
-          <div className="logo-icon"><svg width="26" height="26"><use href="#flame"></use></svg></div>
-          <div className="logo-text"><strong>MAHALAXMI <em>SERVICES</em></strong><small>Fire Safety Solutions</small></div>
+          <Image src="/icons/logo-horizontal.svg" alt="Mahalaxmi Services" width={181} height={50} loading="eager" />
         </a>
         <ul
           className={`nav-links${open ? " open" : ""}`}

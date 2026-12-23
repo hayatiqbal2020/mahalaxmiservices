@@ -15,5 +15,7 @@ export const supabaseKey =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
   "";
 export const supabaseConfigured = Boolean(supabaseUrl && supabaseKey);
+export const offlineMessage =
+  "Cannot reach the database right now. Please try again in a few minutes.";
 export const notConfiguredMessage =
   "Supabase is not connected yet. Add the project URL and key to .env.local.";

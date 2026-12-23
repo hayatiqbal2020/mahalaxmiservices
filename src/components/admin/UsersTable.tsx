@@ -8,6 +8,7 @@ import {
   type FormState,
 } from "@/app/admin/actions";
 import { Icon, useAdminSearch } from "./AdminShell";
+import PasswordField from "./PasswordField";
 
 type User = {
   id: string;
@@ -31,33 +32,6 @@ function generatePassword() {
   chars[3] = digits[random[3] % digits.length];
   chars[8] = letters[random[8] % letters.length];
   return `${chars.slice(0, 4).join("")}-${chars.slice(4, 8).join("")}-${chars.slice(8).join("")}`;
-}
-
-function PasswordField({
-  id,
-  label,
-  value,
-  onChange,
-  autoFocus,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  autoFocus?: boolean;
-}) {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <div className="adm-pass">
-        <input id={id} type={show ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={72} required autoFocus={autoFocus} value={value} onChange={(e) => onChange(e.target.value)} />
-        <button type="button" aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow((s) => !s)}>
-          <Icon name={show ? "eyeOff" : "eye"} />
-        </button>
-      </div>
-    </div>
-  );
 }
 
 export default function UsersTable({
@@ -246,8 +220,8 @@ export default function UsersTable({
               <button type="button" className="adm-x" aria-label="Close" onClick={() => passDialog.current?.close()}><Icon name="close" /></button>
             </div>
             {pass.error && <p className="note err" role="alert">{pass.error}</p>}
-            <PasswordField id="new_password" label="New password" autoFocus value={pass.password} onChange={(v) => setPass((p) => ({ ...p, password: v, generated: false, error: "" }))} />
-            <PasswordField id="confirm_password" label="Confirm new password" value={pass.confirm} onChange={(v) => setPass((p) => ({ ...p, confirm: v, generated: false, error: "" }))} />
+            <PasswordField id="new_password" label="New password" autoComplete="new-password" minLength={8} maxLength={72} autoFocus value={pass.password} onChange={(e) => { const v = e.target.value; setPass((p) => ({ ...p, password: v, generated: false, error: "" })); }} />
+            <PasswordField id="confirm_password" label="Confirm new password" autoComplete="new-password" minLength={8} maxLength={72} value={pass.confirm} onChange={(e) => { const v = e.target.value; setPass((p) => ({ ...p, confirm: v, generated: false, error: "" })); }} />
             <div className="adm-pass-tools">
               <button type="button" className="btn btn-plain" disabled={pending} onClick={fillGenerated}>Generate a strong password</button>
               {pass.generated && (

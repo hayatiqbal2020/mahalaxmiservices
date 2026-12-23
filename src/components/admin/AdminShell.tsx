@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, use, useEffect, useRef, useState } from "react";
 import { logout } from "@/app/admin/actions";
+import LogoMark from "@/components/LogoMark";
 
 const ICONS = {
   dashboard: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
@@ -87,7 +88,7 @@ export default function AdminShell({
       {open && <button type="button" className="adm-scrim" aria-label="Close menu" onClick={() => setOpen(false)}></button>}
       <aside className={`adm-side${open ? " open" : ""}`}>
         <Link href="/admin/dashboard" className="adm-brand" onClick={() => setOpen(false)}>
-          <span className="adm-mark"><svg width="20" height="20"><use href="#flame"></use></svg></span>
+          <span className="adm-mark"><LogoMark size={26} /></span>
           <span className="adm-brand-name">Mahalaxmi Admin<small>FIRE SAFETY CONTROL</small></span>
         </Link>
         <nav className="adm-nav">

@@ -3,6 +3,7 @@
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { useState } from "react";
+import PasswordField from "@/components/admin/PasswordField";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 // The reset link in the email lands here with a one-time token after the "#".
@@ -54,8 +55,8 @@ export default function ResetForm() {
       )}
       {!state.ok && (
         <>
-          <div className="field"><label htmlFor="password">New Password</label><input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required /></div>
-          <div className="field"><label htmlFor="confirm">Confirm New Password</label><input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required /></div>
+          <PasswordField id="password" name="password" label="New Password" autoComplete="new-password" minLength={8} />
+          <PasswordField id="confirm" name="confirm" label="Confirm New Password" autoComplete="new-password" minLength={8} />
           <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Set New Password"}</button>
         </>
       )}

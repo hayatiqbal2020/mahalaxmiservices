@@ -1,5 +1,6 @@
 "use server";
 
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -10,7 +11,7 @@ import {
   MISSING_COLUMN,
 } from "@/lib/enquiry-status";
 import { site } from "@/lib/site";
-import { notConfiguredMessage, supabaseConfigured } from "@/lib/supabase/env";
+import { notConfiguredMessage, offlineMessage, supabaseConfigured } from "@/lib/supabase/env";
 import {
   createAnonClient,
   createClient,
@@ -41,6 +42,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
     email: str(form, "email"),
     password: str(form, "password"),
   });
+  if (isAuthRetryableFetchError(error)) return { ok: false, message: offlineMessage };
   if (error || !data.user) {
     const unconfirmed = error?.code === "email_not_confirmed";
     return {
@@ -50,11 +52,12 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
         : "Wrong email or password.",
     };
   }
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("is_active")
     .eq("id", data.user.id)
     .maybeSingle();
+  if (profileError) return { ok: false, message: offlineMessage };
   if (!profile?.is_active) {
     await supabase.auth.signOut();
     return {
@@ -85,6 +88,7 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
       },
     },
   });
+  if (isAuthRetryableFetchError(error)) return { ok: false, message: offlineMessage };
   if (error) return { ok: false, message: error.message };
   return {
     ok: true,
@@ -99,6 +103,7 @@ export async function forgotPassword(
 ): Promise<FormState> {
   if (!supabaseConfigured) return { ok: false, message: notConfiguredMessage };
   const { error } = await sendResetEmail(str(form, "email"));
+  if (isAuthRetryableFetchError(error)) return { ok: false, message: offlineMessage };
   if (error) console.error("Password reset email failed:", error.message);
   // Same answer either way, so this form cannot be used to check who has an account.
   return {

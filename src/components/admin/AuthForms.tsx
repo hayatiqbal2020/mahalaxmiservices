@@ -9,6 +9,8 @@ import {
   signup,
   type FormState,
 } from "@/app/admin/actions";
+import PasswordField from "@/components/admin/PasswordField";
+import { offlineMessage } from "@/lib/supabase/env";
 
 const start: FormState = { ok: false, message: "" };
 
@@ -23,15 +25,16 @@ function Note({ state }: { state: FormState }) {
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, start);
-  const inactive = useSearchParams().get("reason") === "inactive";
+  const reason = useSearchParams().get("reason");
   return (
     <form action={action}>
-      {inactive && !state.message && (
+      {reason === "inactive" && !state.message && (
         <p className="note err">Your account is not active. Ask an admin to activate it.</p>
       )}
+      {reason === "offline" && !state.message && <p className="note err">{offlineMessage}</p>}
       <Note state={state} />
       <div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="username" required /></div>
-      <div className="field"><label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="current-password" required /></div>
+      <PasswordField id="password" name="password" label="Password" autoComplete="current-password" />
       <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Logging in…" : "Log In"}</button>
       <div className="auth-links">
         <Link href="/admin/forgot-password">Forgot password?</Link>
@@ -51,8 +54,8 @@ export function SignupForm() {
           <div className="field"><label htmlFor="full_name">Full Name</label><input id="full_name" name="full_name" type="text" autoComplete="name" maxLength={120} required /></div>
           <div className="field"><label htmlFor="phone">Phone Number</label><input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={20} pattern="[0-9+ ]{10,15}" /></div>
           <div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="username" required /></div>
-          <div className="field"><label htmlFor="password">Password</label><input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required /></div>
-          <div className="field"><label htmlFor="confirm">Confirm Password</label><input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required /></div>
+          <PasswordField id="password" name="password" label="Password" autoComplete="new-password" minLength={8} />
+          <PasswordField id="confirm" name="confirm" label="Confirm Password" autoComplete="new-password" minLength={8} />
           <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Creating…" : "Sign Up"}</button>
         </>
       )}

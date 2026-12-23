@@ -33,11 +33,8 @@ section{padding:90px 0}
 /* Header */
 header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);box-shadow:0 2px 20px rgba(0,0,0,.06)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:78px}
-.logo{display:flex;align-items:center;gap:12px}
-.logo-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--red),var(--orange));display:grid;place-items:center;box-shadow:0 6px 16px rgba(215,38,30,.35)}
-.logo-text strong{font-family:var(--font-oswald);font-size:22px;color:var(--dark);display:block;line-height:1;letter-spacing:.5px}
-.logo-text strong em{font-style:normal;color:var(--red)}
-.logo-text small{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.logo{display:flex;align-items:center;flex-shrink:0}
+.logo-icon{width:48px;height:48px;border-radius:12px;background:var(--red);display:grid;place-items:center;box-shadow:0 6px 16px rgba(215,38,30,.35)}
 .nav-links{display:flex;gap:30px;list-style:none;align-items:center}
 .nav-links a{font-weight:500;font-size:15px;position:relative;transition:.3s}
 .nav-links a:not(.btn)::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--red);transition:.3s}
@@ -198,6 +195,8 @@ form h3{font-size:28px;margin-bottom:24px}
 .field textarea{resize:vertical;min-height:110px}
 form .btn{width:100%;justify-content:center;border:0}
 .form-msg{display:none;margin-top:14px;padding:12px;border-radius:10px;background:#e8f8ee;color:#1d7a3e;font-size:14px;text-align:center}
+.form-msg.err{background:#fdeceb;color:#a81a13}
+.form-msg.err a{font-weight:600;text-decoration:underline}
 
 /* Footer */
 footer{background:#0b0b0d;color:#a5a5ae;padding:70px 0 0;font-size:14px}
@@ -208,7 +207,6 @@ footer ul{list-style:none}
 footer li{margin-bottom:10px}
 footer li a:hover{color:var(--orange);padding-left:4px}
 footer li a{transition:.3s}
-footer .logo-text strong{color:#fff}
 footer .about-f{margin:18px 0}
 .socials{display:flex;gap:10px}
 .socials a{width:38px;height:38px;border-radius:50%;background:#1c1c20;display:grid;place-items:center;transition:.3s}

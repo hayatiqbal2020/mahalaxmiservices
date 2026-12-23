@@ -12,6 +12,7 @@ export default function BusinessJsonLd() {
     telephone: site.telHref.replace("tel:", ""),
     email: site.email,
     image: `${site.url}/opengraph-image`,
+    logo: `${site.url}/icons/social-profile.png`,
     address: {
       "@type": "PostalAddress",
       streetAddress: site.street,
