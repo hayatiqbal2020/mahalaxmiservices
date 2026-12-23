@@ -1,9 +1,13 @@
 import "server-only";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import { supabaseConfigured } from "./supabase/env";
 import { createClient } from "./supabase/server";
+import { withDeadline } from "./supabase/timeout";
+
+const OFFLINE = "/admin/login?reason=offline";
 
 export type Profile = {
   id: string;
@@ -34,15 +38,21 @@ export const requireAdmin = cache(async () => {
   if (!supabaseConfigured) redirect("/admin/login");
   const supabase = await createClient();
   // The token is verified here; the database checks it again on every query.
-  const { data: auth } = await supabase.auth.getClaims();
-  const userId = auth?.claims?.sub;
+  const auth = await withDeadline(supabase.auth.getClaims());
+  if (!auth || isAuthRetryableFetchError(auth.error)) redirect(OFFLINE);
+  const userId = auth.data?.claims?.sub;
   if (!userId) redirect("/admin/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, email, full_name, phone, is_active, created_at")
-    .eq("id", userId)
-    .maybeSingle<Profile>();
+  const found = await withDeadline(
+    supabase
+      .from("profiles")
+      .select("id, email, full_name, phone, is_active, created_at")
+      .eq("id", userId)
+      .maybeSingle<Profile>(),
+  );
+  // A failed lookup is not the same as a switched-off account.
+  if (!found || found.error) redirect(OFFLINE);
+  const profile = found.data;
   if (!profile?.is_active) redirect("/admin/signout?reason=inactive");
 
   return { supabase, profile };

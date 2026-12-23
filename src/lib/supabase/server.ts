@@ -3,11 +3,13 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { supabaseKey, supabaseUrl } from "./env";
+import { timedFetch } from "./timeout";
 
 // Client tied to the signed-in admin's session (stored in cookies).
 export async function createClient() {
   const cookieStore = await cookies();
   return createServerClient(supabaseUrl, supabaseKey, {
+    global: { fetch: timedFetch },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(list) {
@@ -27,6 +29,7 @@ export async function createClient() {
 // Client with no session: saving enquiries, sign-up, password-reset emails.
 export function createAnonClient() {
   return createSupabaseClient(supabaseUrl, supabaseKey, {
+    global: { fetch: timedFetch },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
@@ -39,6 +42,7 @@ export function createServiceClient() {
     process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
   if (!key) return null;
   return createSupabaseClient(supabaseUrl, key, {
+    global: { fetch: timedFetch },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

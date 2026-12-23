@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import LogoMark from "@/components/LogoMark";
 
 // Full-screen loader shown until the page is interactive.
 export default function Loader() {
@@ -21,12 +22,7 @@ export default function Loader() {
       <div className="loader-inner">
         <div className="loader-ring">
           <div className="logo-icon">
-            <svg width="30" height="30" viewBox="0 0 24 24">
-              <path
-                d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 7 13c0-2 1-3.6 2.2-4.6-.1 1.7.6 3 1.8 3.6C10.6 8.5 11 5 12 2Z"
-                fill="#fff"
-              />
-            </svg>
+            <LogoMark size={36} />
           </div>
         </div>
         <div>

@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/env";
+import { timedFetch, withDeadline } from "@/lib/supabase/timeout";
 
 // Pages under /admin that work without being signed in.
 const PUBLIC = [
@@ -16,20 +18,21 @@ const PUBLIC = [
 // requireAdmin() plus the database rules; this is the fast first gate.
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const to = (path: string) => {
+  const to = (path: string, search = "") => {
     const url = request.nextUrl.clone();
     url.pathname = path;
-    url.search = "";
+    url.search = search;
     return NextResponse.redirect(url);
   };
 
   if (pathname === "/admin") return to("/admin/dashboard");
-  if (!supabaseConfigured) {
-    return PUBLIC.includes(pathname) ? NextResponse.next() : to("/admin/login");
-  }
+  // These pages do not need a login, so they never wait on the database.
+  if (PUBLIC.includes(pathname)) return NextResponse.next();
+  if (!supabaseConfigured) return to("/admin/login");
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
+    global: { fetch: timedFetch },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(list) {
@@ -43,9 +46,12 @@ export async function proxy(request: NextRequest) {
   });
   // Checks the login token on this server (and renews it when it has expired)
   // without calling Supabase on every click.
-  const { data } = await supabase.auth.getClaims();
+  const result = await withDeadline(supabase.auth.getClaims());
+  // Database unreachable: say so, and keep the login cookies for next time.
+  if (!result || isAuthRetryableFetchError(result.error))
+    return to("/admin/login", "?reason=offline");
 
-  if (!data?.claims && !PUBLIC.includes(pathname)) {
+  if (!result.data?.claims) {
     const redirect = to("/admin/login");
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;

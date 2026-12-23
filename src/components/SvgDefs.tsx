@@ -12,7 +12,6 @@ export default function SvgDefs() {
           <stop offset="0" stopColor="#d7261e"></stop><stop offset=".5" stopColor="#ff6a00"></stop><stop offset="1" stopColor="#ffb400"></stop>
         </linearGradient>
       </defs>
-      <symbol id="flame" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 7 13c0-2 1-3.6 2.2-4.6-.1 1.7.6 3 1.8 3.6C10.6 8.5 11 5 12 2Z" fill="#fff"></path></symbol>
     </svg>
   );
 }
