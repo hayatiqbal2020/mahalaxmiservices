@@ -4,11 +4,13 @@ import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, type Enquiry } from "@/lib/admin";
 import {
+  editSetupMessage,
   followupSetupMessage,
   isEnquiryStatus,
   MISSING_COLUMN,
+  NOT_PERMITTED,
 } from "@/lib/enquiry-status";
 import { site } from "@/lib/site";
 import { notConfiguredMessage, offlineMessage, supabaseConfigured } from "@/lib/supabase/env";
@@ -129,15 +131,29 @@ export async function updateEnquiry(
   if (!Number.isInteger(id) || id <= 0)
     return { ok: false, message: "Enquiry not found." };
 
-  const change: { status?: string; notes?: string; updated_at: string } = {
+  // Only the fields that were sent are changed.
+  const change: Partial<Omit<Enquiry, "id" | "created_at">> = {
     updated_at: new Date().toISOString(),
   };
+  const text = (key: string, max: number) =>
+    str(form, key, max * 2).replace(/\r\n/g, "\n").slice(0, max);
+  if (form.has("name")) {
+    change.name = text("name", 120);
+    if (!change.name) return { ok: false, message: "Please enter the customer's name." };
+  }
+  if (form.has("phone")) {
+    change.phone = text("phone", 20);
+    if (change.phone.length < 5) return { ok: false, message: "Please enter a valid phone number." };
+  }
+  if (form.has("email")) change.email = text("email", 200) || null;
+  if (form.has("service")) change.service = text("service", 120) || null;
+  if (form.has("message")) change.message = text("message", 2000) || null;
   if (form.has("status")) {
     const status = str(form, "status", 20);
     if (!isEnquiryStatus(status)) return { ok: false, message: "Unknown status." };
     change.status = status;
   }
-  if (form.has("notes")) change.notes = str(form, "notes", 4000);
+  if (form.has("notes")) change.notes = text("notes", 4000);
 
   const { data, error } = await supabase
     .from("enquiry")
@@ -145,9 +161,11 @@ export async function updateEnquiry(
     .eq("id", id)
     .select("id");
   if (error?.code === MISSING_COLUMN) return { ok: false, message: followupSetupMessage };
+  if (error?.code === NOT_PERMITTED) return { ok: false, message: editSetupMessage };
   if (error || !data?.length)
     return { ok: false, message: "Could not save. Please try again." };
   revalidatePath("/admin/enquiries");
+  revalidatePath(`/admin/enquiries/${id}`);
   revalidatePath("/admin/dashboard");
   return { ok: true, message: "Saved." };
 }

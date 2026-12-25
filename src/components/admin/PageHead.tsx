@@ -2,9 +2,11 @@
 export default function PageHead({
   title,
   note,
+  actions,
 }: {
   title: string;
   note?: React.ReactNode;
+  actions?: React.ReactNode;
 }) {
   return (
     <div className="adm-head">
@@ -13,6 +15,7 @@ export default function PageHead({
         <h1>{title}</h1>
       </div>
       {note && <div className="adm-head-note">{note}</div>}
+      {actions && <div className="adm-actions">{actions}</div>}
     </div>
   );
 }

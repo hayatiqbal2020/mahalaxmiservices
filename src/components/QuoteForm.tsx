@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { saveEnquiry } from "@/app/actions/enquiry";
+import { ENQUIRY_SERVICES } from "@/lib/enquiry-status";
 import { site } from "@/lib/site";
 
 export default function QuoteForm({ service = "" }: { service?: string }) {
@@ -52,14 +53,7 @@ export default function QuoteForm({ service = "" }: { service?: string }) {
         <div className="field"><label htmlFor="service">Service Required *</label>
           <select id="service" defaultValue={service} required>
             <option value="">Select a service</option>
-            <option>New Fire Extinguisher Purchase</option>
-            <option>Refilling</option>
-            <option>Installation</option>
-            <option>AMC (Annual Maintenance)</option>
-            <option>Hydro Pressure Testing</option>
-            <option>Fire Safety Training</option>
-            <option>Fire Hydrant / Alarm System</option>
-            <option>Fire Audit &amp; NOC</option>
+            {ENQUIRY_SERVICES.map((s) => <option key={s}>{s}</option>)}
           </select>
         </div>
       </div>
