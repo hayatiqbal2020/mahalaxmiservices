@@ -1,14 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { updateEnquiry, type FormState } from "@/app/admin/actions";
 import {
   ENQUIRY_STATUSES,
   statusInfo,
   type EnquiryStatus,
 } from "@/lib/enquiry-status";
-import { Icon, useAdminSearch } from "./AdminShell";
+import { useAdminSearch } from "./AdminShell";
 
 type Row = {
   id: number;
@@ -37,17 +38,19 @@ export default function EnquiryTable({
   const [filter, setFilter] = useState<Filter>(
     ENQUIRY_STATUSES.some((s) => s.value === fromUrl) ? (fromUrl as EnquiryStatus) : "all",
   );
-  // Changes saved in this visit, shown straight away (the server copy follows).
-  const [edits, setEdits] = useState<Record<number, Partial<Row>>>({});
+  // A new status shows straight away, then the saved copy takes over
+  // (or the old status comes back if saving failed).
+  const [rows, showStatus] = useOptimistic(
+    initial,
+    (all, change: { id: number; status: string }) =>
+      all.map((r) => (r.id === change.id ? { ...r, status: change.status } : r)),
+  );
   const [toast, setToast] = useState(blank);
-  const [noteFor, setNoteFor] = useState<Row | null>(null);
   const [pending, startTransition] = useTransition();
-  const dialog = useRef<HTMLDialogElement>(null);
 
-  const rows = initial.map((r) => ({ ...r, ...edits[r.id] }));
   const matching = search
     ? rows.filter((e) =>
-        [e.name, e.phone, e.email, e.service, e.message, e.notes, e.received, statusInfo(e.status).label]
+        [`#${e.id}`, e.name, e.phone, e.email, e.service, e.message, e.notes, e.received, statusInfo(e.status).label]
           .join(" ")
           .toLowerCase()
           .includes(search),
@@ -58,44 +61,18 @@ export default function EnquiryTable({
   );
   const shown = filter === "all" ? matching : matching.filter((e) => e.status === filter);
 
-  function save(row: Row, change: { status?: string; notes?: string }, after?: () => void) {
-    const previous = edits[row.id];
-    setEdits((all) => ({ ...all, [row.id]: { ...all[row.id], ...change } }));
+  function saveStatus(id: number, status: string) {
     const form = new FormData();
-    form.set("id", String(row.id));
-    Object.entries(change).forEach(([k, v]) => form.set(k, v));
+    form.set("id", String(id));
+    form.set("status", status);
     startTransition(async () => {
+      showStatus({ id, status });
       const result = await updateEnquiry(blank, form).catch(() => ({
         ok: false,
         message: "Something went wrong. Please try again.",
       }));
-      if (!result.ok) {
-        setEdits((all) => ({ ...all, [row.id]: previous ?? {} })); // undo
-        setToast(result);
-        return;
-      }
-      setToast(blank);
-      after?.();
+      setToast(result.ok ? blank : result);
     });
-  }
-
-  function openNotes(row: Row) {
-    setNoteFor(row);
-    dialog.current?.showModal();
-  }
-
-  function onSaveNotes(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!noteFor) return;
-    const data = new FormData(e.currentTarget);
-    save(
-      noteFor,
-      { status: String(data.get("status")), notes: String(data.get("notes") ?? "").trim() },
-      () => {
-        dialog.current?.close();
-        setToast({ ok: true, message: `Follow-up saved for ${noteFor.name}.` });
-      },
-    );
   }
 
   return (
@@ -125,11 +102,13 @@ export default function EnquiryTable({
         ) : shown.length ? (
           <div className="adm-table-wrap">
             <table className="adm-table">
-              <thead><tr><th>Received</th><th>Customer</th><th>Service</th><th>Message</th><th>Follow-up</th><th></th></tr></thead>
+              <thead><tr><th>#</th><th>Customer</th><th>Service</th><th>Created on</th><th>Follow up</th></tr></thead>
               <tbody>
                 {shown.map((e) => (
                   <tr key={e.id} className={e.status === "new" ? "is-new" : undefined}>
-                    <td data-label="Received" className="nowrap">{e.received}</td>
+                    <td data-label="#" className="nowrap">
+                      <Link href={`/admin/enquiries/${e.id}`} className="adm-num" aria-label={`Open enquiry ${e.id} from ${e.name}`}>#{e.id}</Link>
+                    </td>
                     <td data-label="Customer">
                       <div>
                         <strong>{e.name}</strong>
@@ -138,25 +117,20 @@ export default function EnquiryTable({
                       </div>
                     </td>
                     <td data-label="Service">{e.service || "—"}</td>
-                    <td data-label="Message"><div className="adm-msg">{e.message || "—"}</div></td>
-                    <td data-label="Follow-up">
+                    <td data-label="Created on" className="nowrap">{e.received}</td>
+                    <td data-label="Follow up">
                       <div className="adm-follow">
                         <select
                           className={`adm-status ${statusInfo(e.status).tone}`}
                           aria-label={`Status of ${e.name}'s enquiry`}
                           value={e.status}
                           disabled={pending}
-                          onChange={(ev) => save(e, { status: ev.target.value })}
+                          onChange={(ev) => saveStatus(e.id, ev.target.value)}
                         >
                           {ENQUIRY_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                         </select>
                         {e.notes && <div className="adm-note-text">{e.notes}</div>}
                       </div>
-                    </td>
-                    <td data-label="Notes">
-                      <button type="button" className="adm-act" title={e.notes ? "Edit notes" : "Add notes"} aria-label={`${e.notes ? "Edit" : "Add"} notes for ${e.name}`} disabled={pending} onClick={() => openNotes(e)}>
-                        <Icon name="edit" size={16} />
-                      </button>
                     </td>
                   </tr>
                 ))}
@@ -171,34 +145,6 @@ export default function EnquiryTable({
           </p>
         )}
       </section>
-
-      <dialog ref={dialog} className="adm-dialog" onClose={() => setNoteFor(null)}>
-        {noteFor && (
-          <form onSubmit={onSaveNotes} key={noteFor.id}>
-            <div className="adm-dialog-head">
-              <div>
-                <h2>Follow-up</h2>
-                <p className="sub">{noteFor.name} · {noteFor.phone}{noteFor.service ? ` · ${noteFor.service}` : ""}</p>
-              </div>
-              <button type="button" className="adm-x" aria-label="Close" onClick={() => dialog.current?.close()}><Icon name="close" /></button>
-            </div>
-            <div className="field">
-              <label htmlFor="fu_status">Status</label>
-              <select id="fu_status" name="status" defaultValue={noteFor.status}>
-                {ENQUIRY_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-              </select>
-            </div>
-            <div className="field">
-              <label htmlFor="fu_notes">Notes</label>
-              <textarea id="fu_notes" name="notes" maxLength={4000} rows={5} defaultValue={noteFor.notes} placeholder="e.g. Called on 24 Nov, sending quote for 4 ABC 6 kg. Call back Friday." autoFocus></textarea>
-            </div>
-            <div className="adm-dialog-btns">
-              <button type="button" className="btn btn-plain" disabled={pending} onClick={() => dialog.current?.close()}>Cancel</button>
-              <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
-            </div>
-          </form>
-        )}
-      </dialog>
     </>
   );
 }

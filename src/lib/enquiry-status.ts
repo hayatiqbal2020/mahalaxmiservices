@@ -22,3 +22,21 @@ export function statusInfo(v: string) {
 export const MISSING_COLUMN = "42703";
 export const followupSetupMessage =
   "Enquiry follow-up needs a one-time database update: run supabase/002_enquiry_followup.sql in the Supabase SQL Editor.";
+
+// Postgres "permission denied": the database update that lets admins edit
+// customer details has not been run.
+export const NOT_PERMITTED = "42501";
+export const editSetupMessage =
+  "Editing customer details needs a one-time database update: run supabase/003_enquiry_edit.sql in the Supabase SQL Editor.";
+
+// Services offered in the website form and in the admin edit form.
+export const ENQUIRY_SERVICES = [
+  "New Fire Extinguisher Purchase",
+  "Refilling",
+  "Installation",
+  "AMC (Annual Maintenance)",
+  "Hydro Pressure Testing",
+  "Fire Safety Training",
+  "Fire Hydrant / Alarm System",
+  "Fire Audit & NOC",
+];

@@ -131,8 +131,10 @@ alter table public.enquiry add constraint enquiry_notes_check
 
 create index if not exists enquiry_status_idx on public.enquiry (status);
 
--- Admins may change only the follow-up fields, never what the customer sent.
+-- Admins may change the follow-up fields and correct what the customer sent
+-- (same as supabase/003_enquiry_edit.sql).
 grant update (status, notes, updated_at) on public.enquiry to authenticated;
+grant update (name, phone, email, service, message) on public.enquiry to authenticated;
 
 drop policy if exists "Active admins update enquiries" on public.enquiry;
 create policy "Active admins update enquiries" on public.enquiry
