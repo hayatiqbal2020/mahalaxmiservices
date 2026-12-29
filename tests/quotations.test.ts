@@ -117,7 +117,14 @@ describe("words, dates and phone numbers", () => {
     const href = whatsappHref({ ...asSaved(v), number: "QTN-2026-001", revision: 1 }, [], "https://x.test/q/abc");
     assert.ok(href.startsWith("https://wa.me/919000000001?text="));
     assert.equal(decodeURIComponent(href.split("text=")[1]),
-      "Hello Test Customer, thank you for your enquiry. Please find quotation QTN-2026-001 R1 for Refilling, total ₹1,25,000.00, valid until 16 Jun 2026: https://x.test/q/abc. Regards, Test Business");
+      [
+        "Hello *Test Customer* 👋", "", "Thank you for your enquiry! 🙏", "Your quotation is ready:", "",
+        "📄 *Quotation:* QTN-2026-001 R1", "🧯 *For:* Refilling", "💰 *Total:* ₹1,25,000.00",
+        "", "👇 *View or download your quotation:*", "https://x.test/q/abc", "",
+        "Any questions? Just reply to this message. 😊", "", "Regards,", "*Test Business*", "📞 9000000000",
+      ].join("\n"));
+    const anyone = whatsappHref({ ...asSaved(v), number: "QTN-2026-001", revision: 1 }, [], "https://x.test/q/abc", "");
+    assert.equal(anyone, href.replace("919000000001", ""));
   });
 });
 

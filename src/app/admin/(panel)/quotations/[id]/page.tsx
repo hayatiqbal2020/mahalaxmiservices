@@ -6,7 +6,7 @@ import QuotationActions from "@/components/admin/QuotationActions";
 import QuotationPaper from "@/components/QuotationPaper";
 import { formatDate, requireAdmin } from "@/lib/admin";
 import {
-  BUSINESS_KEYS, gstMissing, quotationLabel, quotationStatus, rupees, whatsappHref, type Quotation, type QuotationItem,
+  BUSINESS_KEYS, gstMissing, quotationLabel, quotationStatus, rupees, waNumber, whatsappHref, type Quotation, type QuotationItem,
 } from "@/lib/quotation";
 import { getImages, getQuotation, getSettings } from "@/lib/quotation-data";
 import { site } from "@/lib/site";
@@ -57,7 +57,9 @@ async function Record({ quotation: q, items }: { quotation: Quotation; items: Qu
         status={status.value}
         total={rupees(q.grand_total)}
         gstMissing={gstMissing(q, items)}
+        phone={waNumber(q.phone) && q.phone}
         whatsapp={whatsappHref(q, items, link)}
+        whatsappAnyone={whatsappHref(q, items, link, "")}
         link={link}
         shareEnabled={q.share_enabled}
       />
