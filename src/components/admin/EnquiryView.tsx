@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { updateEnquiry, type FormState } from "@/app/admin/actions";
-import { ENQUIRY_SERVICES, ENQUIRY_STATUSES, statusInfo } from "@/lib/enquiry-status";
+import { sourceLabel, statusInfo } from "@/lib/enquiry-status";
 import { Icon } from "./AdminShell";
 import DeleteEnquiry from "./DeleteEnquiry";
+import EnquiryFields from "./EnquiryFields";
 import PageHead from "./PageHead";
 import StatusPath from "./StatusPath";
 
@@ -16,13 +17,14 @@ type EnquiryRecord = {
   email: string | null;
   service: string | null;
   message: string | null;
+  source: string;
   status: string;
   notes: string;
   received: string;
   updated: string;
 };
 
-const FIELDS = ["name", "phone", "email", "service", "message", "status", "notes"] as const;
+const FIELDS = ["name", "phone", "email", "service", "message", "source", "status", "notes"] as const;
 const blank: FormState = { ok: false, message: "" };
 const tidy = (v: unknown) => String(v ?? "").replace(/\r\n/g, "\n").trim();
 
@@ -127,47 +129,7 @@ export default function EnquiryView({ record, side }: { record: EnquiryRecord; s
                 {head}
                 <h3>Customer information</h3>
                 <p className="adm-form-hint">Correct the details the customer sent.</p>
-                <div className="adm-fields">
-                  <div className="field wide">
-                    <label htmlFor="en_name">Customer name</label>
-                    <input id="en_name" name="name" type="text" required maxLength={120} defaultValue={record.name} autoFocus />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="en_phone">Phone</label>
-                    <input id="en_phone" name="phone" type="tel" required minLength={5} maxLength={20} defaultValue={record.phone} />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="en_email">Email (optional)</label>
-                    <input id="en_email" name="email" type="email" maxLength={200} defaultValue={record.email ?? ""} />
-                  </div>
-                  <div className="field wide">
-                    <label htmlFor="en_service">Service</label>
-                    <select id="en_service" name="service" defaultValue={record.service ?? ""}>
-                      <option value="">Not selected</option>
-                      {record.service && !ENQUIRY_SERVICES.includes(record.service) && <option>{record.service}</option>}
-                      {ENQUIRY_SERVICES.map((s) => <option key={s}>{s}</option>)}
-                    </select>
-                  </div>
-                  <div className="field wide">
-                    <label htmlFor="en_message">Message (optional)</label>
-                    <textarea id="en_message" name="message" maxLength={2000} rows={4} defaultValue={record.message ?? ""}></textarea>
-                  </div>
-                </div>
-                <hr />
-                <h3>Follow-up</h3>
-                <p className="adm-form-hint">Your own progress and notes. The customer does not see these.</p>
-                <div className="adm-fields">
-                  <div className="field wide">
-                    <label htmlFor="en_status">Status</label>
-                    <select id="en_status" name="status" defaultValue={record.status}>
-                      {ENQUIRY_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                    </select>
-                  </div>
-                  <div className="field wide">
-                    <label htmlFor="en_notes">Notes (optional)</label>
-                    <textarea id="en_notes" name="notes" maxLength={4000} rows={4} defaultValue={record.notes} placeholder="e.g. Called on 24 Nov, sending quote for 4 ABC 6 kg. Call back Friday."></textarea>
-                  </div>
-                </div>
+                <EnquiryFields record={record} />
               </div>
               <div className="adm-form-foot">
                 <p role="alert" className="err">{result.message}</p>
@@ -187,6 +149,7 @@ export default function EnquiryView({ record, side }: { record: EnquiryRecord; s
                 <Detail label="Service">{record.service || "—"}</Detail>
                 <Detail label="Phone"><a href={`tel:${record.phone}`}>{record.phone}</a></Detail>
                 <Detail label="Email">{record.email ? <a href={`mailto:${record.email}`}>{record.email}</a> : "—"}</Detail>
+                <Detail label="Enquiry source">{sourceLabel(record.source)}</Detail>
                 <Detail label="Message" wide>{record.message || "—"}</Detail>
               </dl>
               <hr />

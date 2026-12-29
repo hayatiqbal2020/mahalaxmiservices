@@ -89,7 +89,7 @@ export default function EnquiryTable({
         <div className="adm-card-head">
           <div>
             <h2>Customer enquiries <span className="adm-count">{shown.length}</span></h2>
-            <p>{search ? `Matching “${search}”` : "From the website form, newest first"}</p>
+            <p>{search ? `Matching “${search}”` : "Newest first"}</p>
           </div>
         </div>
         <div className="adm-tabs" role="tablist" aria-label="Filter by status">

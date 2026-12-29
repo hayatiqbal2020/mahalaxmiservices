@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Suspense } from "react";
+import { Icon } from "@/components/admin/AdminShell";
 import EnquiryTable from "@/components/admin/EnquiryTable";
 import Loader from "@/components/admin/Loader";
 import PageHead from "@/components/admin/PageHead";
@@ -31,11 +33,14 @@ async function Enquiries() {
 export default function EnquiriesPage() {
   return (
     <>
-      <PageHead title="Enquiry" />
+      <PageHead
+        title="Enquiry"
+        actions={<Link href="/admin/enquiries/new" className="btn btn-primary"><Icon name="plus" size={14} />New enquiry</Link>}
+      />
       <Suspense
         fallback={
           <section className="adm-card">
-            <div className="adm-card-head"><div><h2>Customer enquiries</h2><p>From the website form, newest first</p></div></div>
+            <div className="adm-card-head"><div><h2>Customer enquiries</h2><p>Newest first</p></div></div>
             <Loader label="Loading enquiries…" />
           </section>
         }

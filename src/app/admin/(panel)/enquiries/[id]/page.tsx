@@ -26,7 +26,7 @@ async function Record({ params }: { params: Promise<{ id: string }> }) {
 
   const { data, error } = await supabase
     .from("enquiry")
-    .select("id, name, phone, email, service, message, created_at, status, notes, updated_at")
+    .select("*") // also works before the source column has been added
     .eq("id", Number(id))
     .maybeSingle<Enquiry>();
   if (error)
@@ -40,6 +40,7 @@ async function Record({ params }: { params: Promise<{ id: string }> }) {
       side={side}
       record={{
         ...record,
+        source: record.source ?? "website",
         received: formatDate(created_at),
         updated: updated_at ? formatDate(updated_at) : "",
       }}
