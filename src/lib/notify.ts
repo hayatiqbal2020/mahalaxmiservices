@@ -8,6 +8,7 @@ type NewEnquiry = {
   email: string | null;
   service: string | null;
   message: string | null;
+  created_at: string;
 };
 
 // Email settings, from .env (see .env.example). With a Gmail account only
@@ -29,12 +30,12 @@ const esc = (v: string) =>
 // email must not affect the customer, whose enquiry is already saved.
 export async function sendEnquiryAlert(e: NewEnquiry) {
   if (!alertsConfigured) return;
-  const when = new Date().toLocaleString("en-IN", {
+  const when = new Date(e.created_at).toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
     dateStyle: "medium",
     timeStyle: "short",
   });
-  const adminLink = `${site.url}/admin/enquiries?status=new`;
+  const adminLink = `${site.url}/admin/enquiries/open?at=${encodeURIComponent(e.created_at)}`;
   const rows: [string, string][] = [
     ["Name", e.name],
     ["Phone", e.phone],

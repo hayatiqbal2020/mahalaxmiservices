@@ -31,6 +31,8 @@ export async function saveEnquiry(input: EnquiryInput): Promise<{ ok: boolean }>
     email: clean(input.email, 200) || null,
     service: clean(input.service, 120) || null,
     message: clean(input.message, 2000) || null,
+    // Set here, not by the database, so the alert email can link to this record.
+    created_at: new Date().toISOString(),
   };
   const { error } = await createAnonClient().from("enquiry").insert(enquiry);
   if (error) {

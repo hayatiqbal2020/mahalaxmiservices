@@ -1,0 +1,7 @@
+// The admin page to open after logging in, taken from ?next= in the address.
+// Only pages of this admin panel are allowed, never another website.
+export function safeNext(value: string | null | undefined) {
+  return value && /^\/admin\/(dashboard|enquiries|users)(?=[/?]|$)/.test(value)
+    ? value
+    : "/admin/dashboard";
+}

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireAdmin, type Enquiry } from "@/lib/admin";
+import { safeNext } from "@/lib/admin-next";
 import {
   deleteSetupMessage,
   editSetupMessage,
@@ -69,7 +70,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
         "Your account is not active yet. Ask an admin to activate it.",
     };
   }
-  redirect("/admin/dashboard");
+  redirect(safeNext(str(form, "next", 500)));
 }
 
 export async function signup(_: FormState, form: FormData): Promise<FormState> {

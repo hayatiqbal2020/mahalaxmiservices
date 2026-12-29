@@ -25,7 +25,8 @@ function Note({ state }: { state: FormState }) {
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, start);
-  const reason = useSearchParams().get("reason");
+  const params = useSearchParams();
+  const reason = params.get("reason");
   return (
     <form action={action}>
       {reason === "inactive" && !state.message && (
@@ -33,6 +34,7 @@ export function LoginForm() {
       )}
       {reason === "offline" && !state.message && <p className="note err">{offlineMessage}</p>}
       <Note state={state} />
+      <input type="hidden" name="next" value={params.get("next") ?? ""} />
       <div className="field"><label htmlFor="email">Email</label><input id="email" name="email" type="email" autoComplete="username" required /></div>
       <PasswordField id="password" name="password" label="Password" autoComplete="current-password" />
       <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Logging in…" : "Log In"}</button>

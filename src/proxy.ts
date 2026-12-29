@@ -17,11 +17,11 @@ const PUBLIC = [
 // are not signed in to the login page. The real permission check is
 // requireAdmin() plus the database rules; this is the fast first gate.
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const to = (path: string, search = "") => {
+  const { pathname, search } = request.nextUrl;
+  const to = (path: string, query = "") => {
     const url = request.nextUrl.clone();
     url.pathname = path;
-    url.search = search;
+    url.search = query;
     return NextResponse.redirect(url);
   };
 
@@ -29,6 +29,9 @@ export async function proxy(request: NextRequest) {
   // These pages do not need a login, so they never wait on the database.
   if (PUBLIC.includes(pathname)) return NextResponse.next();
   if (!supabaseConfigured) return to("/admin/login");
+
+  // Remembered through the login, so a link from an email still opens its page.
+  const next = `next=${encodeURIComponent(pathname + search)}`;
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
@@ -49,10 +52,10 @@ export async function proxy(request: NextRequest) {
   const result = await withDeadline(supabase.auth.getClaims());
   // Database unreachable: say so, and keep the login cookies for next time.
   if (!result || isAuthRetryableFetchError(result.error))
-    return to("/admin/login", "?reason=offline");
+    return to("/admin/login", `?reason=offline&${next}`);
 
   if (!result.data?.claims) {
-    const redirect = to("/admin/login");
+    const redirect = to("/admin/login", `?${next}`);
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
   }
