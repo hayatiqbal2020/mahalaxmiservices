@@ -15,13 +15,14 @@ const canSharePdf = () =>
 
 // Everything that can be done with a saved quotation, depending on its status.
 export default function QuotationActions({
-  id, label, customer, status, total, gstMissing, whatsapp, link, shareEnabled,
+  id, label, customer, status, total, gstMissing, phone, whatsapp, whatsappAnyone, link, shareEnabled,
 }: {
   id: number; label: string; customer: string; status: string; total: string; gstMissing: boolean;
-  whatsapp: string; link: string; shareEnabled: boolean;
+  phone: string; whatsapp: string; whatsappAnyone: string; link: string; shareEnabled: boolean;
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
+  const sendTo = useRef<HTMLDialogElement>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [note, setNote] = useState({ ok: true, text: "" });
   const [pending, startTransition] = useTransition();
@@ -31,9 +32,9 @@ export default function QuotationActions({
 
   // Next.js keeps a page's state after leaving it; come back to a clean page.
   useEffect(() => {
-    const box = dialog.current;
+    const boxes = [dialog.current, sendTo.current];
     return () => {
-      box?.close();
+      boxes.forEach((box) => box?.close());
       setNote({ ok: true, text: "" });
     };
   }, []);
@@ -61,7 +62,12 @@ export default function QuotationActions({
   const markSent = () => setQuotationStatus(id, "sent");
   // The app cannot know whether the message was really sent, so it asks.
   const afterSharing = () => {
-    if (draft) confirm({ title: "Mark as sent?", text: `Did you send ${label} to ${customer}? Once it is marked as sent it can no longer be edited, only revised.`, button: "Yes, mark as sent", run: markSent });
+    if (draft) confirm({ title: "Mark as sent?", text: `Did you send ${label}? Once it is marked as sent it can no longer be edited, only revised.`, button: "Yes, mark as sent", run: markSent });
+  };
+
+  const openedWhatsapp = () => {
+    sendTo.current?.close();
+    afterSharing();
   };
 
   async function sharePdf() {
@@ -92,7 +98,7 @@ export default function QuotationActions({
       <section className="adm-card q-actions" aria-label="Actions">
         <div className="adm-actions">
           {draft && <Link href={`/admin/quotations/${id}/edit`} className={`btn ${canShare ? "btn-plain" : "btn-primary"}`}><Icon name="edit" size={14} />Edit</Link>}
-          {canShare && shareEnabled && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-primary" onClick={afterSharing}>Share on WhatsApp</a>}
+          {canShare && shareEnabled && <button type="button" className="btn btn-primary" onClick={() => { setNote({ ok: true, text: "" }); sendTo.current?.showModal(); }}>Share on WhatsApp</button>}
           {canShare && filesOk && <button type="button" className="btn btn-plain" onClick={sharePdf}>Share PDF</button>}
           <a href={`/admin/quotations/${id}/pdf?download=1`} className="btn btn-plain">Download PDF</a>
           {draft && !gstMissing && <button type="button" className="btn btn-plain" onClick={() => confirm({ title: "Mark as sent?", text: `${label} can no longer be edited after this, only revised.`, button: "Mark as sent", run: markSent })}>Mark as sent</button>}
@@ -119,6 +125,18 @@ export default function QuotationActions({
           </div>
         )}
       </section>
+
+      <dialog ref={sendTo} className="adm-dialog adm-touch" aria-labelledby="qs_title" aria-describedby="qs_text">
+        <div className="adm-confirm">
+          <h2 id="qs_title">Who do you want to send it to?</h2>
+          <p id="qs_text">WhatsApp opens with the message ready. Nothing is sent until you press send there.</p>
+          <div className="q-send">
+            {phone && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-primary" onClick={openedWhatsapp}>{customer} ({phone})</a>}
+            <a href={whatsappAnyone} target="_blank" rel="noopener noreferrer" className={`btn ${phone ? "btn-plain" : "btn-primary"}`} onClick={openedWhatsapp}>Choose another contact</a>
+            <button type="button" className="btn btn-plain" onClick={() => sendTo.current?.close()}>Cancel</button>
+          </div>
+        </div>
+      </dialog>
 
       <dialog ref={dialog} className="adm-dialog adm-touch" role="alertdialog" aria-labelledby="qa_title" aria-describedby="qa_text">
         <div className="adm-confirm">

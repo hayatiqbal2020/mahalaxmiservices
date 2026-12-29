@@ -366,6 +366,8 @@ a.adm-stat:hover{box-shadow:0 10px 26px #242a4d14;transform:translateY(-2px)}
 .q-amount small{display:block;color:#8b90a1;font-size:11px}
 .q-remove{margin-top:4px}
 .q-add{margin:12px 0 14px}
+.q-send{display:grid;gap:8px}
+.adm .q-send .btn{justify-content:center;min-height:44px;overflow-wrap:anywhere;text-align:center}
 .q-sums{width:min(330px,100%);margin:6px 0 12px auto;font-size:13px}
 .q-sums div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
 .q-sums dt{color:#8b90a1}

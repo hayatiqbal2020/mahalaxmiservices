@@ -407,12 +407,31 @@ function words(n: number): string {
 // 125000 -> "Rupees One Lakh Twenty-Five Thousand Only" (totals are whole rupees)
 export const amountInWords = (amount: number) => `Rupees ${words(Math.round(amount)) || "Zero"} Only`;
 
-export function whatsappHref(q: PublicQuotation, items: QuotationItem[], link: string) {
-  const message =
-    `Hello ${q.customer_name}, thank you for your enquiry. Please find quotation ${quotationLabel(q)} for ` +
-    `${q.service || items[0]?.name || "your requirement"}, total ${rupees(q.grand_total)}, valid until ${showDate(q.valid_until)}: ${link}. ` +
-    `Regards, ${q.business.name}`;
-  return `https://wa.me/${waNumber(q.phone)}?text=${encodeURIComponent(message)}`;
+// Opens WhatsApp with the message ready. With `phone` as "" WhatsApp asks whom to
+// send it to.
+export function whatsappHref(q: PublicQuotation, items: QuotationItem[], link: string, phone = q.phone) {
+  // *Stars* make bold text in WhatsApp, so the ones in typed text are left out.
+  const text = (v: string) => v.replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();
+  const message = [
+    `Hello *${text(q.customer_name)}* 👋`,
+    "",
+    "Thank you for your enquiry! 🙏",
+    "Your quotation is ready:",
+    "",
+    `📄 *Quotation:* ${quotationLabel(q)}`,
+    `🧯 *For:* ${text(q.service || items[0]?.name || "Your requirement")}`,
+    `💰 *Total:* ${rupees(q.grand_total)}`,
+    "",
+    "👇 *View or download your quotation:*",
+    link,
+    "",
+    "Any questions? Just reply to this message. 😊",
+    "",
+    "Regards,",
+    `*${text(q.business.name)}*`,
+    ...(q.business.phone ? [`📞 ${text(q.business.phone)}`] : []),
+  ].join("\n");
+  return `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(message)}`;
 }
 
 // --- Settings -------------------------------------------------------------------
