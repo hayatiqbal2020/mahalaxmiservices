@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireAdmin, type Enquiry } from "@/lib/admin";
 import {
+  deleteSetupMessage,
   editSetupMessage,
   followupSetupMessage,
   isEnquiryStatus,
@@ -168,6 +169,27 @@ export async function updateEnquiry(
   revalidatePath(`/admin/enquiries/${id}`);
   revalidatePath("/admin/dashboard");
   return { ok: true, message: "Saved." };
+}
+
+// Permanent. The page asks for confirmation before calling this.
+export async function deleteEnquiry(id: number): Promise<FormState> {
+  const { supabase } = await requireAdmin();
+  if (!Number.isInteger(id) || id <= 0)
+    return { ok: false, message: "Enquiry not found." };
+
+  const { data, error } = await supabase
+    .from("enquiry")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  if (error?.code === NOT_PERMITTED) return { ok: false, message: deleteSetupMessage };
+  if (error) return { ok: false, message: "Could not delete. Please try again." };
+  if (!data?.length)
+    return { ok: false, message: "Nothing was deleted. This enquiry may already be gone." };
+  revalidatePath("/admin/enquiries");
+  revalidatePath(`/admin/enquiries/${id}`);
+  revalidatePath("/admin/dashboard");
+  redirect(`/admin/enquiries?deleted=${id}`);
 }
 
 // ---- Users page -----------------------------------------------------------

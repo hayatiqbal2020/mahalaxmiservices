@@ -141,3 +141,10 @@ create policy "Active admins update enquiries" on public.enquiry
   for update to authenticated
   using ((select public.is_active_admin()))
   with check ((select public.is_active_admin()));
+
+-- 5. Deleting enquiries (same as supabase/004_enquiry_delete.sql) ---------
+grant delete on public.enquiry to authenticated;
+
+drop policy if exists "Active admins delete enquiries" on public.enquiry;
+create policy "Active admins delete enquiries" on public.enquiry
+  for delete to authenticated using ((select public.is_active_admin()));

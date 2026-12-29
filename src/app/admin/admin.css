@@ -12,6 +12,10 @@
 .adm .btn-primary:hover{background:#5565e2;transform:none;box-shadow:0 4px 9px #6676f42b}
 .adm .btn-plain{background:#fff;border-color:#e7e9f0;color:#73788a}
 .adm .btn-plain:hover{border-color:#cdd2ed;color:var(--a-blue-dark)}
+.adm .btn-danger{background:#d5342f;color:#fff}
+.adm .btn-danger:hover{background:#b92925}
+.adm .btn-danger-plain{background:#fff;border-color:#f1cfce;color:#c2302e}
+.adm .btn-danger-plain:hover{border-color:#e4a09e;background:#fff5f4}
 .adm .btn[disabled]{opacity:.6;cursor:wait}
 .adm .field label{font-size:12px;font-weight:600;color:#6d7284}
 .adm .field input{padding:11px 13px;border:1px solid #e3e6ef;border-radius:8px;background:#fff;font-size:14px;color:var(--a-ink)}
@@ -221,6 +225,9 @@ a.adm-stat:hover{box-shadow:0 10px 26px #242a4d14;transform:translateY(-2px)}
 .adm-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
 .adm-dialog h2{font-size:19px;font-weight:500}
 .adm-dialog .sub{margin-top:5px;color:var(--a-muted);font-size:12px;overflow-wrap:anywhere}
+.adm-confirm{padding:24px}
+.adm-confirm > p{margin:10px 0 20px;color:#6d7284;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.adm-confirm > p.note{margin:0 0 16px;color:#a13c3b}
 .adm-x{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border:0;border-radius:7px;background:transparent;color:#777c8e}
 .adm-x:hover{background:#f1f2f7}
 .adm-pass{position:relative}
