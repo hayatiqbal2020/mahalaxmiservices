@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/admin-next";
 import { supabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 import { timedFetch, withDeadline } from "@/lib/supabase/timeout";
 
@@ -26,8 +27,16 @@ export async function proxy(request: NextRequest) {
   };
 
   if (pathname === "/admin") return to("/admin/dashboard");
+  // Opening the login page while still logged in goes straight to the panel.
+  // Not when a reason is given: that visitor was just sent here by the panel.
+  const skipLogin =
+    supabaseConfigured &&
+    pathname === "/admin/login" &&
+    request.method === "GET" &&
+    !request.nextUrl.searchParams.has("reason") &&
+    request.cookies.getAll().some(({ name }) => /^sb-.+-auth-token/.test(name));
   // These pages do not need a login, so they never wait on the database.
-  if (PUBLIC.includes(pathname)) return NextResponse.next();
+  if (PUBLIC.includes(pathname) && !skipLogin) return NextResponse.next();
   if (!supabaseConfigured) return to("/admin/login");
 
   // Remembered through the login, so a link from an email still opens its page.
@@ -50,6 +59,13 @@ export async function proxy(request: NextRequest) {
   // Checks the login token on this server (and renews it when it has expired)
   // without calling Supabase on every click.
   const result = await withDeadline(supabase.auth.getClaims());
+  if (skipLogin) {
+    if (!result?.data?.claims) return response; // the login has ended: show the form
+    const target = safeNext(request.nextUrl.searchParams.get("next"));
+    const redirect = NextResponse.redirect(new URL(target, request.url));
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
   // Database unreachable: say so, and keep the login cookies for next time.
   if (!result || isAuthRetryableFetchError(result.error))
     return to("/admin/login", `?reason=offline&${next}`);

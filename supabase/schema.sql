@@ -148,3 +148,13 @@ grant delete on public.enquiry to authenticated;
 drop policy if exists "Active admins delete enquiries" on public.enquiry;
 create policy "Active admins delete enquiries" on public.enquiry
   for delete to authenticated using ((select public.is_active_admin()));
+
+-- 6. Enquiry source (same as supabase/005_enquiry_source.sql) -------------
+alter table public.enquiry
+  add column if not exists source text not null default 'website';
+
+alter table public.enquiry drop constraint if exists enquiry_source_check;
+alter table public.enquiry add constraint enquiry_source_check
+  check (source in ('website', 'phone', 'email'));
+
+grant update (source) on public.enquiry to authenticated;

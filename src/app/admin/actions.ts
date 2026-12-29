@@ -10,9 +10,12 @@ import {
   deleteSetupMessage,
   editSetupMessage,
   followupSetupMessage,
+  isEnquirySource,
   isEnquiryStatus,
   MISSING_COLUMN,
   NOT_PERMITTED,
+  sourceSetupMessage,
+  UNKNOWN_COLUMN,
 } from "@/lib/enquiry-status";
 import { site } from "@/lib/site";
 import { notConfiguredMessage, offlineMessage, supabaseConfigured } from "@/lib/supabase/env";
@@ -123,7 +126,54 @@ export async function logout() {
 
 // ---- Enquiry page ---------------------------------------------------------
 
-// Saves an enquiry's follow-up status and/or notes. Only the fields sent are changed.
+// Checks the fields that were sent. Returns a message when one is not valid.
+function readEnquiry(form: FormData): Partial<Omit<Enquiry, "id" | "created_at">> | string {
+  const fields: Partial<Omit<Enquiry, "id" | "created_at">> = {};
+  const text = (key: string, max: number) =>
+    str(form, key, max * 2).replace(/\r\n/g, "\n").slice(0, max);
+  if (form.has("name")) {
+    fields.name = text("name", 120);
+    if (!fields.name) return "Please enter the customer's name.";
+  }
+  if (form.has("phone")) {
+    fields.phone = text("phone", 20);
+    if (fields.phone.length < 5) return "Please enter a valid phone number.";
+  }
+  if (form.has("email")) fields.email = text("email", 200) || null;
+  if (form.has("service")) fields.service = text("service", 120) || null;
+  if (form.has("message")) fields.message = text("message", 2000) || null;
+  if (form.has("source")) {
+    fields.source = str(form, "source", 20);
+    if (!isEnquirySource(fields.source)) return "Please choose the enquiry source.";
+  }
+  if (form.has("status")) {
+    fields.status = str(form, "status", 20);
+    if (!isEnquiryStatus(fields.status)) return "Unknown status.";
+  }
+  if (form.has("notes")) fields.notes = text("notes", 4000);
+  return fields;
+}
+
+// Adds an enquiry typed in by an admin, then opens its record.
+export async function createEnquiry(form: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin();
+  for (const key of ["name", "phone", "source"]) if (!form.has(key)) form.set(key, "");
+  const fields = readEnquiry(form);
+  if (typeof fields === "string") return { ok: false, message: fields };
+
+  const { data, error } = await supabase
+    .from("enquiry")
+    .insert(fields)
+    .select("id")
+    .single<{ id: number }>();
+  if (error?.code === UNKNOWN_COLUMN) return { ok: false, message: sourceSetupMessage };
+  if (error || !data) return { ok: false, message: "Could not save. Please try again." };
+  revalidatePath("/admin/enquiries");
+  revalidatePath("/admin/dashboard");
+  redirect(`/admin/enquiries/${data.id}`);
+}
+
+// Saves changes to an enquiry. Only the fields sent are changed.
 export async function updateEnquiry(
   _: FormState,
   form: FormData,
@@ -133,35 +183,17 @@ export async function updateEnquiry(
   if (!Number.isInteger(id) || id <= 0)
     return { ok: false, message: "Enquiry not found." };
 
-  // Only the fields that were sent are changed.
-  const change: Partial<Omit<Enquiry, "id" | "created_at">> = {
-    updated_at: new Date().toISOString(),
-  };
-  const text = (key: string, max: number) =>
-    str(form, key, max * 2).replace(/\r\n/g, "\n").slice(0, max);
-  if (form.has("name")) {
-    change.name = text("name", 120);
-    if (!change.name) return { ok: false, message: "Please enter the customer's name." };
-  }
-  if (form.has("phone")) {
-    change.phone = text("phone", 20);
-    if (change.phone.length < 5) return { ok: false, message: "Please enter a valid phone number." };
-  }
-  if (form.has("email")) change.email = text("email", 200) || null;
-  if (form.has("service")) change.service = text("service", 120) || null;
-  if (form.has("message")) change.message = text("message", 2000) || null;
-  if (form.has("status")) {
-    const status = str(form, "status", 20);
-    if (!isEnquiryStatus(status)) return { ok: false, message: "Unknown status." };
-    change.status = status;
-  }
-  if (form.has("notes")) change.notes = text("notes", 4000);
+  const fields = readEnquiry(form);
+  if (typeof fields === "string") return { ok: false, message: fields };
+  const change = { ...fields, updated_at: new Date().toISOString() };
 
   const { data, error } = await supabase
     .from("enquiry")
     .update(change)
     .eq("id", id)
     .select("id");
+  if (error && form.has("source") && [MISSING_COLUMN, UNKNOWN_COLUMN, NOT_PERMITTED].includes(error.code))
+    return { ok: false, message: sourceSetupMessage };
   if (error?.code === MISSING_COLUMN) return { ok: false, message: followupSetupMessage };
   if (error?.code === NOT_PERMITTED) return { ok: false, message: editSetupMessage };
   if (error || !data?.length)

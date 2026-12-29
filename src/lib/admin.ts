@@ -27,6 +27,7 @@ export type Enquiry = {
   message: string | null;
   created_at: string;
   status: string;
+  source: string;
   notes: string;
   updated_at: string | null;
 };
