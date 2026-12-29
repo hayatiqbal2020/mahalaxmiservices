@@ -34,7 +34,9 @@ export default function EnquiryTable({
   error: string;
 }) {
   const search = useAdminSearch();
-  const fromUrl = useSearchParams().get("status");
+  const params = useSearchParams();
+  const fromUrl = params.get("status");
+  const deleted = params.get("deleted") ?? ""; // set after deleting a record
   const [filter, setFilter] = useState<Filter>(
     ENQUIRY_STATUSES.some((s) => s.value === fromUrl) ? (fromUrl as EnquiryStatus) : "all",
   );
@@ -77,6 +79,9 @@ export default function EnquiryTable({
 
   return (
     <>
+      {/^\d+$/.test(deleted) && !toast.message && (
+        <p className="note adm-toast ok" role="status">Enquiry #{deleted} was deleted.</p>
+      )}
       {toast.message && (
         <p className={`note adm-toast ${toast.ok ? "ok" : "err"}`} role="status">{toast.message}</p>
       )}

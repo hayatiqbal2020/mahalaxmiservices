@@ -24,10 +24,12 @@ export const followupSetupMessage =
   "Enquiry follow-up needs a one-time database update: run supabase/002_enquiry_followup.sql in the Supabase SQL Editor.";
 
 // Postgres "permission denied": the database update that lets admins edit
-// customer details has not been run.
+// customer details, or delete an enquiry, has not been run.
 export const NOT_PERMITTED = "42501";
 export const editSetupMessage =
   "Editing customer details needs a one-time database update: run supabase/003_enquiry_edit.sql in the Supabase SQL Editor.";
+export const deleteSetupMessage =
+  "Deleting needs a one-time database update: run supabase/004_enquiry_delete.sql in the Supabase SQL Editor.";
 
 // Services offered in the website form and in the admin edit form.
 export const ENQUIRY_SERVICES = [

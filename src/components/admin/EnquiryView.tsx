@@ -5,6 +5,7 @@ import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { updateEnquiry, type FormState } from "@/app/admin/actions";
 import { ENQUIRY_SERVICES, ENQUIRY_STATUSES, statusInfo } from "@/lib/enquiry-status";
 import { Icon } from "./AdminShell";
+import DeleteEnquiry from "./DeleteEnquiry";
 import PageHead from "./PageHead";
 import StatusPath from "./StatusPath";
 
@@ -108,6 +109,7 @@ export default function EnquiryView({ record, side }: { record: EnquiryRecord; s
           !editing && (
             <>
               <Link href="/admin/enquiries" className="btn btn-plain">Back to enquiries</Link>
+              <DeleteEnquiry id={record.id} name={record.name} />
               <button type="button" className="btn btn-primary" onClick={() => edit(true)}><Icon name="edit" size={14} />Edit</button>
             </>
           )
