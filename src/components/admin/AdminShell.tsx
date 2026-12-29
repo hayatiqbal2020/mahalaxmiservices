@@ -10,6 +10,10 @@ const ICONS = {
   dashboard: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
   users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
   enquiry: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  box: "M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
+  quote: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5",
+  gear: "M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4M16 4v4M8 10v4M14 16v4",
+  copy: "M9 9h12v12H9zM5 15H3V3h12v2",
   menu: "M4 6h16M4 12h16M4 18h16",
   search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
   logout: "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3",
@@ -40,6 +44,8 @@ const GROUPS = [
     items: [
       { href: "/admin/users", label: "Users", icon: "users" as const },
       { href: "/admin/enquiries", label: "Enquiry", icon: "enquiry" as const },
+      { href: "/admin/products", label: "Products & Services", icon: "box" as const },
+      { href: "/admin/quotations", label: "Quotations", icon: "quote" as const },
     ],
   },
 ];

@@ -112,7 +112,8 @@ export default function EnquiryView({ record, side }: { record: EnquiryRecord; s
             <>
               <Link href="/admin/enquiries" className="btn btn-plain">Back to enquiries</Link>
               <DeleteEnquiry id={record.id} name={record.name} />
-              <button type="button" className="btn btn-primary" onClick={() => edit(true)}><Icon name="edit" size={14} />Edit</button>
+              <button type="button" className="btn btn-plain" onClick={() => edit(true)}><Icon name="edit" size={14} />Edit</button>
+              <Link href={`/admin/quotations/new?enquiry=${record.id}`} className="btn btn-primary"><Icon name="quote" size={14} />Create quotation</Link>
             </>
           )
         }

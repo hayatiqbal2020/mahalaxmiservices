@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import EnquiryView from "@/components/admin/EnquiryView";
+import LinkedQuotations from "@/components/admin/LinkedQuotations";
 import Loader from "@/components/admin/Loader";
 import PageHead from "@/components/admin/PageHead";
 import { formatDate, requireAdmin, type Enquiry } from "@/lib/admin";
@@ -7,12 +8,21 @@ import { followupSetupMessage, MISSING_COLUMN } from "@/lib/enquiry-status";
 
 // Right column of the record page. Put future cards in here, each as
 // <section className="adm-card pad">.
-const side = <aside className="adm-record-side"></aside>;
+const Side = ({ id }: { id?: number }) => (
+  <aside className="adm-record-side">
+    {id && (
+      <section className="adm-card pad adm-touch">
+        <div className="adm-card-head"><h2>Quotations</h2></div>
+        <Suspense fallback={<Loader />}><LinkedQuotations enquiryId={id} /></Suspense>
+      </section>
+    )}
+  </aside>
+);
 
 const Frame = ({ children }: { children: React.ReactNode }) => (
   <>
     <PageHead title="Enquiry" />
-    <div className="adm-record"><section className="adm-card">{children}</section>{side}</div>
+    <div className="adm-record"><section className="adm-card">{children}</section><Side /></div>
   </>
 );
 const Message = ({ children }: { children: React.ReactNode }) => (
@@ -37,7 +47,7 @@ async function Record({ params }: { params: Promise<{ id: string }> }) {
   return (
     <EnquiryView
       key={record.id}
-      side={side}
+      side={<Side id={record.id} />}
       record={{
         ...record,
         source: record.source ?? "website",
