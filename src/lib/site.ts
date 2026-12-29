@@ -37,7 +37,7 @@ export const site = {
   // Social pages. An icon is shown in the footer only for links filled in here.
   socials: {
     facebook: "",
-    instagram: "",
+    instagram: "https://www.instagram.com/mahalaxmiservices.ranchi/",
     youtube: "",
     linkedin: "",
   },
