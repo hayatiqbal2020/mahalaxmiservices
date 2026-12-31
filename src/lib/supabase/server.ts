@@ -34,14 +34,16 @@ export function createAnonClient() {
   });
 }
 
-// Full-access client for the few admin tasks Supabase only allows with the
-// secret key (setting another user's password). Server only: the key is read
+const secretKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
+// Recording who opened a quotation link needs the secret key.
+export const viewsRecorded = Boolean(secretKey);
+
+// Full-access client for the few tasks only allowed with the secret key
+// (setting another user's password, recording quotation views). Server only: the key is read
 // from .env and never sent to the browser. Returns null when it is not set.
 export function createServiceClient() {
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!key) return null;
-  return createSupabaseClient(supabaseUrl, key, {
+  if (!secretKey) return null;
+  return createSupabaseClient(supabaseUrl, secretKey, {
     global: { fetch: timedFetch },
     auth: { persistSession: false, autoRefreshToken: false },
   });

@@ -13,7 +13,7 @@ const Side = ({ id }: { id?: number }) => (
     {id && (
       <section className="adm-card pad adm-touch">
         <div className="adm-card-head"><h2>Quotations</h2></div>
-        <Suspense fallback={<Loader />}><LinkedQuotations enquiryId={id} /></Suspense>
+        <Suspense fallback={<Loader />}><LinkedQuotations by="enquiry_id" id={id} /></Suspense>
       </section>
     )}
   </aside>

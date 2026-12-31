@@ -2,7 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { requireAdmin } from "./admin";
 import { NO_PRODUCTS_TABLE } from "./product";
-import { quotationsSetupMessage, type Images, type Quotation, type QuotationItem, type QuotationSettings } from "./quotation";
+import { isShareToken, quotationsSetupMessage, type Images, type Quotation, type QuotationItem, type QuotationSettings } from "./quotation";
 import type { PdfData } from "./quotation-pdf";
 import { supabaseConfigured } from "./supabase/env";
 import { createAnonClient } from "./supabase/server";
@@ -44,11 +44,10 @@ export async function getImages(...ids: (string | null)[]): Promise<Images> {
 }
 
 // What a customer's private link opens. Needs no login: the database gives out
-// one quotation, and only for its exact code: 12 characters, or
-// 64 until supabase/009_short_links.sql has been run.
+// one quotation, and only for its exact code.
 export async function getPublicQuotation(token: string): Promise<{ data: PdfData | null; failed: boolean }> {
   await connection();
-  if (!supabaseConfigured || !/^([a-z2-9]{12}|[0-9a-f]{64})$/.test(token)) return { data: null, failed: false };
+  if (!supabaseConfigured || !isShareToken(token)) return { data: null, failed: false };
   const { data, error } = await createAnonClient().rpc("public_quotation", { p_token: token });
   return { data: (data as PdfData | null) ?? null, failed: Boolean(error) };
 }

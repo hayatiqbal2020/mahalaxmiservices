@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import LinkedInvoices from "@/components/admin/LinkedInvoices";
+import LinkedPayments from "@/components/admin/LinkedPayments";
 import Loader from "@/components/admin/Loader";
 import PageHead from "@/components/admin/PageHead";
 import QuotationActions from "@/components/admin/QuotationActions";
+import QuotationViews from "@/components/admin/QuotationViews";
 import QuotationPaper from "@/components/QuotationPaper";
 import { formatDate, requireAdmin } from "@/lib/admin";
 import {
   BUSINESS_KEYS, gstMissing, quotationLabel, quotationStatus, rupees, waNumber, whatsappHref, type Quotation, type QuotationItem,
 } from "@/lib/quotation";
+import { invoiceLabel, type Invoice } from "@/lib/invoice";
 import { getImages, getQuotation, getSettings } from "@/lib/quotation-data";
 import { site } from "@/lib/site";
 
@@ -42,8 +46,17 @@ async function History({ quotation: q }: { quotation: Quotation }) {
   );
 }
 
+// The invoice made from an accepted quotation, if there is one. Before
+// supabase/010_invoices.sql has been run there is none.
+async function getInvoiceOf(q: Quotation) {
+  if (q.status !== "accepted") return null;
+  const { supabase } = await requireAdmin();
+  const { data } = await supabase.from("invoices").select("id, number, status").eq("quotation_id", q.id).neq("status", "cancelled").maybeSingle<Invoice>();
+  return data && { id: data.id, label: invoiceLabel(data), draft: data.status === "draft" };
+}
+
 async function Record({ quotation: q, items }: { quotation: Quotation; items: QuotationItem[] }) {
-  const [images, { settings }] = await Promise.all([getImages(q.business.logo_id, q.business.signature_id), getSettings()]);
+  const [images, { settings }, invoice] = await Promise.all([getImages(q.business.logo_id, q.business.signature_id), getSettings(), getInvoiceOf(q)]);
   const label = quotationLabel(q);
   const status = quotationStatus(q);
   const link = `${site.url}/q/${q.share_token}`;
@@ -62,6 +75,7 @@ async function Record({ quotation: q, items }: { quotation: Quotation; items: Qu
         whatsappAnyone={whatsappHref(q, items, link, "")}
         link={link}
         shareEnabled={q.share_enabled}
+        invoice={invoice}
       />
       {outdated && <p className="note adm-toast warn">Your business details or GSTIN changed after this draft was saved. Open Edit and save it to use the new ones.</p>}
       <div className="adm-record">
@@ -71,7 +85,24 @@ async function Record({ quotation: q, items }: { quotation: Quotation; items: Qu
             <div className="adm-card-head"><h2>History</h2><span className={`pill ${status.tone}`}><i></i>{status.label}</span></div>
             <Suspense fallback={<Loader />}><History quotation={q} /></Suspense>
             {q.enquiry_id && <Link className="adm-text-link" href={`/admin/enquiries/${q.enquiry_id}`}>Open enquiry #{q.enquiry_id}</Link>}
+            {q.customer_id && <p><Link className="adm-text-link" href={`/admin/customers/${q.customer_id}`}>Open customer</Link></p>}
           </section>
+          <section className="adm-card pad">
+            <div className="adm-card-head"><h2>Customer views</h2></div>
+            <Suspense fallback={<Loader />}><QuotationViews id={q.id} sent={Boolean(q.sent_at)} /></Suspense>
+          </section>
+          {q.status === "accepted" && (
+            <section className="adm-card pad">
+              <div className="adm-card-head"><h2>Invoice</h2></div>
+              <Suspense fallback={<Loader />}><LinkedInvoices by="quotation_id" id={q.id} /></Suspense>
+            </section>
+          )}
+          {q.status === "accepted" && (
+            <section className="adm-card pad">
+              <div className="adm-card-head"><h2>Advance payments</h2></div>
+              <Suspense fallback={<Loader />}><LinkedPayments by="quotation_id" id={q.id} /></Suspense>
+            </section>
+          )}
           <section className="adm-card pad">
             <div className="adm-card-head"><h2>Internal notes</h2></div>
             <p className="q-notes">{q.internal_notes || "No notes."}</p>
