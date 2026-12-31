@@ -149,7 +149,7 @@ export default function ProductForm({
               <p className="adm-form-hint">These fill in automatically on a quotation, where you can still change them. The wholesale price is for you only and does not go on quotations.</p>
               <div className="adm-fields">
                 {field("default_rate", "Rate before GST (₹)", false, (p) => <input {...p} type="text" inputMode="decimal" autoComplete="off" />)}
-                {field("wholesale_price", "Wholesale price before GST (₹, optional)", false, (p) => <input {...p} type="text" inputMode="decimal" autoComplete="off" />)}
+                {field("wholesale_price", "Wholesale price (₹, optional)", false, (p) => <input {...p} type="text" inputMode="decimal" autoComplete="off" />)}
                 {field("gst_percent", "GST % (optional)", false, (p) => <input {...p} type="text" inputMode="decimal" autoComplete="off" />)}
                 {field("hsn_sac", "HSN/SAC code (optional)", false, (p) => <input {...p} type="text" inputMode="numeric" autoComplete="off" maxLength={12} />)}
                 {field("description", "Description (optional)", true, (p) => <textarea {...p} rows={3} maxLength={1000}></textarea>, "Shown to the customer on quotations.")}

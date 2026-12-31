@@ -31,7 +31,15 @@
 .qp-totals .grand{margin-top:6px;padding:9px 10px;background:#d7261e;color:#fff;font-size:16px;font-weight:700}
 .qp-totals .grand dt{color:#fff}
 .qp .qp-words{margin:14px 0;padding:10px 12px;background:#f6f6f8}
+.qp .qp-note{margin:0 0 14px;font-weight:600}
 .qp-foot{margin-top:20px}
+.qp .qp-stamp{margin:0 0 14px;padding:6px 12px;border:2px solid #d7261e;color:#d7261e;font-size:15px;font-weight:700;letter-spacing:2px;text-align:center}
+.qp-totals .due{font-weight:700}
+.qp-totals .due dt{color:inherit}
+.qp-received{width:100%}
+.qp-qr{flex:0 0 130px;text-align:center}
+.qp-qr svg{display:block;width:124px;height:124px;margin:0 auto 4px;background:#fff}
+.qp .qp-qr p{font-size:12px}
 .qp-sign{flex:0 0 210px;text-align:center}
 .qp-sign span{display:grid;place-items:center;height:64px}
 .qp-sign img{max-width:180px;max-height:60px}
@@ -59,6 +67,7 @@
 .qpage-empty h1{margin-bottom:8px;font-size:24px}
 .qpage-empty a{color:#d7261e;font-weight:600}
 .qpage-note{max-width:860px;margin:0 auto 12px;padding:12px 14px;border:1px solid #f0d9a8;border-radius:8px;background:#fff8e8;color:#80591a;font-size:14px}
+.qpage-privacy{max-width:860px;margin:14px auto 0;color:#6b6b75;font-size:12px;line-height:1.5;text-align:center}
 .qpage-bar{position:sticky;bottom:0;display:flex;justify-content:center;gap:10px;margin:0 -14px;padding:14px;background:#eef0f4ee}
 .qpage-bar .btn{flex:0 1 200px;justify-content:center;min-height:46px;padding:0 14px;white-space:nowrap}
 .qpage-bar .btn-outline{border-color:#d7261e;background:#fff;color:#d7261e}

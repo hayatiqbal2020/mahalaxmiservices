@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { updateEnquiry, type FormState } from "@/app/admin/actions";
 import { sourceLabel, statusInfo } from "@/lib/enquiry-status";
-import { Icon } from "./AdminShell";
+import ActionBar from "./ActionBar";
 import DeleteEnquiry from "./DeleteEnquiry";
 import EnquiryFields from "./EnquiryFields";
 import PageHead from "./PageHead";
@@ -37,6 +37,7 @@ export default function EnquiryView({ record, side }: { record: EnquiryRecord; s
   const [result, setResult] = useState(blank);
   const [editing, setEditing] = useState(false);
   const [pending, startTransition] = useTransition();
+  const deleteBox = useRef<HTMLDialogElement>(null);
   // A pressed step shows straight away; the old one comes back if saving failed.
   const [shownStatus, showStatus] = useOptimistic(record.status);
   const status = statusInfo(shownStatus);
@@ -107,19 +108,22 @@ export default function EnquiryView({ record, side }: { record: EnquiryRecord; s
     <>
       <PageHead
         title="Enquiry"
-        actions={
-          !editing && (
-            <>
-              <Link href="/admin/enquiries" className="btn btn-plain">Back to enquiries</Link>
-              <DeleteEnquiry id={record.id} name={record.name} />
-              <button type="button" className="btn btn-plain" onClick={() => edit(true)}><Icon name="edit" size={14} />Edit</button>
-              <Link href={`/admin/quotations/new?enquiry=${record.id}`} className="btn btn-primary"><Icon name="quote" size={14} />Create quotation</Link>
-            </>
-          )
-        }
+        actions={!editing && <Link href="/admin/enquiries" className="btn btn-plain">Back to enquiries</Link>}
       />
       {!editing && result.message && (
         <p className={`note adm-toast ${result.ok ? "ok" : "err"}`} role="status">{result.message}</p>
+      )}
+      {!editing && (
+        <section className="adm-card q-actions adm-touch" aria-label="Actions">
+          <ActionBar
+            actions={[
+              { label: "Create quotation", icon: "quote", tone: "primary", href: `/admin/quotations/new?enquiry=${record.id}` },
+              { label: "Edit", icon: "edit", onClick: () => edit(true) },
+              { label: "Delete", icon: "trash", tone: "danger", onClick: () => deleteBox.current?.showModal() },
+            ]}
+          />
+          <DeleteEnquiry id={record.id} name={record.name} dialog={deleteBox} />
+        </section>
       )}
       {!editing && <StatusPath status={shownStatus} pending={pending} error={result.ok ? "" : result.message} onChange={onStatus} />}
       <div className="adm-record">

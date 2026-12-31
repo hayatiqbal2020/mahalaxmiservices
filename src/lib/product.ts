@@ -46,7 +46,7 @@ export const NO_COLUMN = "PGRST204";
 export const wholesaleSetupMessage =
   "Wholesale price needs a one-time database update: run supabase/008_wholesale_price.sql in the Supabase SQL Editor.";
 export const usedMessage =
-  "This item is used in a quotation, so it cannot be deleted. Deactivate it instead: it stays on old quotations but can no longer be picked for new ones.";
+  "This item is used in a quotation or invoice, so it cannot be deleted. Deactivate it instead: it stays on old documents but can no longer be picked for new ones.";
 
 const oneSpace = (v: string) => v.replace(/\s+/g, " ").trim();
 
@@ -128,6 +128,13 @@ export function productListHref(query: Partial<ProductQuery>) {
   for (const [key, value] of Object.entries(query))
     if (value && !(key === "sort" && value === "name") && !(key === "page" && value === 1)) params.set(key, String(value));
   return `/admin/products${params.size ? `?${params}` : ""}`;
+}
+
+// The same search as searchFilters, for a list that is already in the browser:
+// every typed word is in the name, size or category.
+export function matchItems<T extends Pick<Product, "name" | "size" | "category">>(items: T[], q: string) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return items.filter((p) => words.every((w) => [p.name, p.size, p.category].some((v) => v.toLowerCase().includes(w))));
 }
 
 // One Supabase "or" filter per typed word, so "abc 6 kg" finds the name

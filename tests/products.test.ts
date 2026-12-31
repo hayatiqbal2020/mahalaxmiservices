@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import type { PGlite } from "@electric-sql/pglite";
 import { formatRupees, fromPaise, toPaise } from "../src/lib/money.ts";
-import { checkProduct, productListHref, readProductQuery, searchFilters } from "../src/lib/product.ts";
+import { checkProduct, matchItems, productListHref, readProductQuery, searchFilters } from "../src/lib/product.ts";
 import { ADMIN, as, sampleQuotation, SWITCHED_OFF, testDatabase } from "./db.ts";
 
 const good = {
@@ -39,6 +39,12 @@ describe("product checks", () => {
     assert.equal(checkProduct({ ...good, default_rate: "0" }).errors.default_rate, undefined);
     assert.ok(checkProduct({ ...good, default_rate: "" }).errors.default_rate);
     assert.ok(checkProduct({ ...good, default_rate: "-5" }).errors.default_rate);
+  });
+  test("the item picker finds every typed word in the name, size or category", () => {
+    const items = [["ABC Fire Extinguisher", "6 kg", "Extinguisher"], ["ABC Fire Extinguisher", "4 kg", "Extinguisher"], ["Refill", "6 kg", "Refilling"]]
+      .map(([name, size, category]) => ({ name, size, category }));
+    const count = (q: string) => matchItems(items, q).length;
+    assert.deepEqual(["", " abc  6 ", "6 KG", "refilling", "abc 9", "%"].map(count), [3, 1, 2, 1, 0, 0]);
   });
   test("the wholesale price is optional", () => {
     assert.equal(checkProduct(good).values.wholesale_price, null);

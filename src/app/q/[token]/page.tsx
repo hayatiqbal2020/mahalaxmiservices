@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import QuotationPaper from "@/components/QuotationPaper";
+import ViewSignal from "@/components/ViewSignal";
 import { getPublicQuotation } from "@/lib/quotation-data";
 import { quotationStatus } from "@/lib/quotation";
 import { site } from "@/lib/site";
@@ -37,6 +38,10 @@ async function Shared({ params }: Pick<PageProps<"/q/[token]">, "params">) {
     <>
       {note && <p className="qpage-note" role="status">{note}</p>}
       <div className="qpage-card"><QuotationPaper {...data} /></div>
+      <p className="qpage-privacy">
+        When this quotation is opened we record the time, device, approximate city and IP address, so we know it reached you. IP addresses are deleted after 90 days.
+      </p>
+      <ViewSignal token={token} />
       <div className="qpage-bar">
         <a className="btn btn-primary" href={`/q/${token}/pdf?download=1`}>Download PDF</a>
         <a className="btn btn-outline" href={`/q/${token}/pdf`} target="_blank" rel="noopener noreferrer">View PDF</a>

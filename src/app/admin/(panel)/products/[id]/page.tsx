@@ -55,7 +55,7 @@ async function Item({ params }: Props) {
             </div>
             <dl className="adm-details">
               <Detail label="Rate before GST">{formatRupees(toPaise(p.default_rate) ?? 0)} per {p.unit}</Detail>
-              <Detail label="Wholesale price before GST">{p.wholesale_price == null ? "Not set" : `${formatRupees(toPaise(p.wholesale_price) ?? 0)} per ${p.unit}`}</Detail>
+              <Detail label="Wholesale price">{p.wholesale_price == null ? "Not set" : `${formatRupees(toPaise(p.wholesale_price) ?? 0)} per ${p.unit}`}</Detail>
               <Detail label="GST">{p.gst_percent === null ? "Not set" : `${p.gst_percent}%`}</Detail>
               <Detail label="Size">{p.size || "—"}</Detail>
               <Detail label="HSN/SAC code">{p.hsn_sac || "Not set"}</Detail>
